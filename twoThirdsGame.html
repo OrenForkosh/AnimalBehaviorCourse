@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess 2/3 of the Average</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 2.5rem;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 1rem;
+      padding: 1.5rem 2rem;
+      border: 1px solid #334155;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 140px;
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid #334155;
+      text-align: center;
+    }
+
+    .stat .label {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .stat .value.target {
+      color: #a78bfa;
+    }
+
+    /* Winners */
+    .winners {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .winner {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.25rem;
+      border: 1px solid #334155;
+    }
+
+    .winner .rank {
+      font-size: 1.6rem;
+      width: 2rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .winner .info { flex: 1; }
+
+    .winner .name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #f1f5f9;
+    }
+
+    .winner .details {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 0.15rem;
+    }
+
+    .winner .distance {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4ade80;
+      text-align: right;
+    }
+
+    .winner.gold   { border-color: #fbbf24; }
+    .winner.silver { border-color: #94a3b8; }
+    .winner.bronze { border-color: #b45309; }
+
+    /* Chart */
+    .chart-wrapper {
+      position: relative;
+      height: 300px;
+    }
+
+    /* Error / loading */
+    #status {
+      text-align: center;
+      padding: 3rem;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    #status.error { color: #f87171; }
+
+    .tag {
+      display: inline-block;
+      background: #1e3a5f;
+      color: #7dd3fc;
+      border-radius: 99px;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.75rem;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Guess 2/3 of the Average</h1>
+<p class="subtitle" id="dateLabel">Loading…</p>
+
+<div class="container" id="app">
+  <div id="status">Fetching today's guesses…</div>
+</div>
+
+<script>
+const SHEET_ID = '17al7fcehn-Ew2FQ8_K0SqTIkqDPh5GDXGiTZnE63PTo';
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+function todayYMD() {
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() };
+}
+
+// ── rendering ────────────────────────────────────────────────────────────────
+
+function renderError(msg) {
+  const st = document.getElementById('status');
+  st.textContent = msg;
+  st.className = 'error';
+}
+
+function renderApp(entries) {
+  const app = document.getElementById('app');
+  app.innerHTML = '';          // clear loading indicator
+
+  const guesses = entries.map(e => e.guess);
+  const n       = guesses.length;
+  const mean    = guesses.reduce((a, b) => a + b, 0) / n;
+  const target  = (2 / 3) * mean;
+
+  // sort by distance to target
+  const ranked = entries
+    .map(e => ({ ...e, dist: Math.abs(e.guess - target) }))
+    .sort((a, b) => a.dist - b.dist);
+
+  const top3 = ranked.slice(0, 3);
+
+  // ── stats card ──
+  const statsCard = document.createElement('div');
+  statsCard.className = 'card';
+  statsCard.innerHTML = `
+    <h2>Today's Stats <span class="tag">${n} guess${n !== 1 ? 'es' : ''}</span></h2>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="label">Mean</div>
+        <div class="value">${mean.toFixed(2)}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Target (2/3 × mean)</div>
+        <div class="value target">${target.toFixed(2)}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Min guess</div>
+        <div class="value" style="color:#94a3b8">${Math.min(...guesses)}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Max guess</div>
+        <div class="value" style="color:#94a3b8">${Math.max(...guesses)}</div>
+      </div>
+    </div>`;
+  app.appendChild(statsCard);
+
+  // ── histogram card ──
+  const histCard = document.createElement('div');
+  histCard.className = 'card';
+  const canvas   = document.createElement('canvas');
+  const wrapper  = document.createElement('div');
+  wrapper.className = 'chart-wrapper';
+  histCard.innerHTML = '<h2>Distribution of Guesses</h2>';
+  wrapper.appendChild(canvas);
+  histCard.appendChild(wrapper);
+  app.appendChild(histCard);
+
+  // build bins 0–100 with width 5
+  const BIN = 5;
+  const MAX = 105;
+  const binLabels = [];
+  const binCounts = [];
+  for (let lo = 0; lo < MAX; lo += BIN) {
+    binLabels.push(`${lo}–${lo + BIN - 1}`);
+    binCounts.push(guesses.filter(g => g >= lo && g < lo + BIN).length);
+  }
+
+  // find which bin the target falls into
+  const targetBin = Math.floor(target / BIN);
+  const bgColors = binLabels.map((_, i) =>
+    i === targetBin ? 'rgba(167,139,250,0.8)' : 'rgba(56,189,248,0.6)'
+  );
+  const borderColors = bgColors.map(c => c.replace('0.6', '1').replace('0.8', '1'));
+
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: binLabels,
+      datasets: [{
+        label: 'Guesses',
+        data: binCounts,
+        backgroundColor: bgColors,
+        borderColor: borderColors,
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            afterTitle: () => `Target ≈ ${target.toFixed(1)} (purple bin)`
+          }
+        },
+        annotation: { /* requires plugin – we skip and use color instead */ }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#64748b', maxRotation: 45 },
+          grid:  { color: '#1e293b' }
+        },
+        y: {
+          ticks: { color: '#64748b', stepSize: 1 },
+          grid:  { color: '#334155' },
+          title: { display: true, text: 'Count', color: '#64748b' },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+
+  // draw a vertical line annotation for mean & target via afterDraw plugin
+  // (inline, no extra plugin needed)
+  Chart.register({
+    id: 'vline',
+    afterDraw(chart) {
+      if (chart.canvas !== canvas) return;
+      const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+      function drawLine(binIdx, color, label) {
+        const xPos = x.getPixelForValue(binIdx);
+        ctx.save();
+        ctx.setLineDash([6, 3]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.font = '11px Segoe UI, sans-serif';
+        ctx.fillText(label, xPos + 4, top + 14);
+        ctx.restore();
+      }
+      drawLine(mean / BIN,   '#38bdf8', `mean ${mean.toFixed(1)}`);
+      drawLine(target / BIN, '#a78bfa', `target ${target.toFixed(1)}`);
+    }
+  });
+
+  // ── rankings card ──
+  const medals  = ['🥇', '🥈', '🥉'];
+  const classes = ['gold', 'silver', 'bronze'];
+
+  const winCard = document.createElement('div');
+  winCard.className = 'card';
+
+  const cardHeader = document.createElement('div');
+  cardHeader.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem';
+  const cardTitle = document.createElement('h2');
+  cardTitle.style.margin = '0';
+  cardTitle.textContent = 'Closest to the Target';
+  const toggleBtn = document.createElement('button');
+  toggleBtn.textContent = `Show all ${ranked.length}`;
+  toggleBtn.style.cssText = [
+    'background:#1e3a5f','color:#7dd3fc','border:1px solid #334155',
+    'border-radius:99px','padding:0.25rem 0.9rem','font-size:0.8rem',
+    'cursor:pointer','white-space:nowrap'
+  ].join(';');
+  cardHeader.appendChild(cardTitle);
+  if (ranked.length > 3) cardHeader.appendChild(toggleBtn);
+  winCard.appendChild(cardHeader);
+
+  const winnersDiv = document.createElement('div');
+  winnersDiv.className = 'winners';
+
+  function buildRow(w, i) {
+    const el = document.createElement('div');
+    el.className = `winner ${i < 3 ? classes[i] : ''}`;
+    el.innerHTML = `
+      <div class="rank">${i < 3 ? medals[i] : `<span style="color:#64748b;font-size:1rem">#${i+1}</span>`}</div>
+      <div class="info">
+        <div class="name">${escHtml(w.name)}</div>
+        <div class="details">Guessed <strong>${w.guess}</strong> · Target was <strong>${target.toFixed(2)}</strong></div>
+      </div>
+      <div class="distance">Δ ${w.dist.toFixed(2)}</div>`;
+    return el;
+  }
+
+  let showingAll = false;
+  function renderRows() {
+    winnersDiv.innerHTML = '';
+    const list = showingAll ? ranked : ranked.slice(0, 3);
+    list.forEach((w, i) => winnersDiv.appendChild(buildRow(w, i)));
+  }
+  renderRows();
+
+  toggleBtn.addEventListener('click', () => {
+    showingAll = !showingAll;
+    toggleBtn.textContent = showingAll ? 'Show top 3 only' : `Show all ${ranked.length}`;
+    renderRows();
+  });
+
+  winCard.appendChild(winnersDiv);
+  app.appendChild(winCard);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── JSONP loader (bypasses CORS; works from file://) ─────────────────────────
+
+// Google calls this function with the DataTable payload
+window.__sheetCallback = function(resp) {
+  try {
+    const today = todayYMD();
+    const todayLabel =
+      `${String(today.d).padStart(2,'0')}/${String(today.m+1).padStart(2,'0')}/${today.y}`;
+    document.getElementById('dateLabel').textContent = `Results for ${todayLabel}`;
+
+    const rows = resp.table.rows;
+    const entries = [];
+
+    for (const row of rows) {
+      const cells = row.c;
+      if (!cells || !cells[0] || cells[0].v == null) continue;
+
+      // Timestamp cell value is a string like "Date(2026,4,11,14,24,2)"
+      // month is 0-indexed, matching JS Date convention
+      const tsRaw = cells[0].v;
+      let rowDate;
+      const m = String(tsRaw).match(/Date\((\d+),(\d+),(\d+)/);
+      if (m) {
+        rowDate = { y: +m[1], m: +m[2], d: +m[3] };
+      } else {
+        // fallback: formatted string like "11/05/2026 14:24:02"
+        const fmt = cells[0].f || '';
+        const parts = fmt.split(/[\s/]/);
+        rowDate = { d: +parts[0], m: +parts[1] - 1, y: +parts[2] };
+      }
+
+      if (rowDate.y !== today.y || rowDate.m !== today.m || rowDate.d !== today.d) continue;
+
+      const name     = cells[1] && cells[1].v ? String(cells[1].v).trim() : '';
+      const guessRaw = cells[2] && cells[2].v != null ? cells[2].v : NaN;
+      const guess    = parseFloat(guessRaw);
+
+      if (!name || isNaN(guess)) continue;
+      entries.push({ name, guess });
+    }
+
+    if (entries.length === 0) {
+      renderError(`No entries found for today (${todayLabel}). Check back once guesses are submitted.`);
+      return;
+    }
+
+    renderApp(entries);
+  } catch (e) {
+    renderError('Error parsing spreadsheet data: ' + e.message);
+  }
+};
+
+function main() {
+  const today = todayYMD();
+  const todayLabel =
+    `${String(today.d).padStart(2,'0')}/${String(today.m+1).padStart(2,'0')}/${today.y}`;
+  document.getElementById('dateLabel').textContent = `Results for ${todayLabel}`;
+
+  // JSONP — inject a <script> tag; Google calls window.__sheetCallback with the data
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq` +
+              `?tqx=out:json;responseHandler:__sheetCallback`;
+  const script = document.createElement('script');
+  script.src = url;
+  script.onerror = () => renderError(
+    'Could not load spreadsheet data.\n' +
+    'Make sure the sheet is shared as "Anyone with the link can view" ' +
+    'and you have an internet connection.'
+  );
+  document.head.appendChild(script);
+}
+
+main();
+</script>
+</body>
+</html>
