@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guess 2/3 of the Average</title>
+    <link rel="icon" type="image/svg+xml" href="./web/icon.svg" />
+    <link rel="stylesheet" href="./web/styles.css?v=10" />
+    <link rel="stylesheet" href="./web/site.css?v=2" />
+  </head>
+  <body class="page-play">
+    <main class="play-page">
+      <div class="play-top">
+        <img src="./web/icon.svg" alt="Animal Behavior icon" class="app-icon" />
+        <button id="langToggle" class="tab lang-toggle" type="button" data-no-i18n>עברית</button>
+      </div>
+
+      <section id="formCard" class="panel play-card">
+        <h1>Guess 2/3 of the Average</h1>
+        <p class="play-rule">Pick a number between 0 and 100. The winner is the one closest to two thirds of the class average.</p>
+        <form id="guessForm" novalidate>
+          <label for="name">Name or nickname</label>
+          <input id="name" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="next" />
+          <small>It will be shown in class.</small>
+          <label for="guess">Your guess (0 to 100)</label>
+          <input id="guess" type="text" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="send" dir="ltr" />
+          <p id="error" class="play-error" role="alert" hidden></p>
+          <button id="sendBtn" class="btn primary big" type="submit">Send my guess</button>
+        </form>
+      </section>
+
+      <section id="doneCard" class="panel play-card done" hidden>
+        <div class="check" aria-hidden="true">✓</div>
+        <h1>Got it!</h1>
+        <p class="done-guess"><span>Your guess:</span> <b id="doneGuess" data-no-i18n dir="ltr"></b></p>
+        <p id="doneNote" class="done-note" data-no-i18n></p>
+        <button id="retryBtn" class="btn" type="button" hidden>Send again</button>
+      </section>
+    </main>
+
+    <script src="./web/i18n.js?v=2"></script>
+    <script src="./web/guess-backend.js?v=1"></script>
+    <script src="./web/play.js?v=1"></script>
+  </body>
+</html>

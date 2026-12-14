@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animal Behavior — Guess 2/3 of the Average</title>
+    <link rel="icon" type="image/svg+xml" href="./web/icon.svg" />
+    <link rel="stylesheet" href="./web/styles.css?v=10" />
+    <link rel="stylesheet" href="./web/site.css?v=2" />
+  </head>
+  <body class="page-guess stage-0">
+    <header class="app-header">
+      <a class="brand" href="./index.html" title="All demos">
+        <img src="./web/icon.svg" alt="Animal Behavior icon" class="app-icon" />
+        <div class="titles">
+          <h1>Guess 2/3 of the Average</h1>
+          <p class="subtitle">A HUJI Course on Animal Behavior and Cognition</p>
+        </div>
+      </a>
+      <a class="home-link" href="./index.html">All demos</a>
+      <div class="spacer"></div>
+      <button id="langToggle" class="tab lang-toggle" type="button" data-no-i18n>עברית</button>
+      <img src="./web/huji-logo.svg" alt="The Hebrew University of Jerusalem" class="huji-logo" />
+    </header>
+
+    <main class="guess">
+      <!-- Shown while guesses are coming in -->
+      <section id="joinCard" class="panel join-card">
+        <p class="join-hint">Scan to play</p>
+        <div id="qr" class="qr-box" data-no-i18n role="img" aria-label="QR code"></div>
+        <a id="joinUrl" class="join-url" data-no-i18n dir="ltr" target="_blank" rel="noopener"></a>
+      </section>
+
+      <section class="panel board">
+        <div class="board-head">
+          <span id="roundTag" class="tag" data-no-i18n></span>
+          <span id="demoTag" class="tag warn" hidden>Simulated data</span>
+          <span class="spacer"></span>
+          <span id="status" class="status" data-no-i18n></span>
+        </div>
+
+        <div id="collectView" class="collect">
+          <ol class="rules-big">
+            <li>Pick a number between 0 and 100.</li>
+            <li>We take the average of all the guesses, and then two thirds of it.</li>
+            <li>The guess closest to that number wins.</li>
+          </ol>
+          <div class="counter">
+            <span id="count" class="count" data-no-i18n>0</span>
+            <span class="count-label">guesses so far</span>
+          </div>
+          <div id="chips" class="chips" data-no-i18n></div>
+        </div>
+
+        <div id="resultView" class="results" hidden>
+          <div class="results-main">
+            <div id="histWrap" class="hist-wrap">
+              <canvas id="hist" role="img" aria-label="Histogram of the guesses"></canvas>
+              <div id="histTip" class="chart-tip" data-no-i18n hidden></div>
+            </div>
+            <p id="levelsNote" class="levels-note" hidden>L0: a random guess, 50 on average. Each level answers the one before it with two thirds of its guess. Nash equilibrium: everyone guesses 0.</p>
+          </div>
+          <div class="results-side">
+            <div class="tiles">
+              <div class="tile"><span class="tile-label">Guesses</span><span id="tileN" class="tile-value" data-no-i18n>0</span></div>
+              <div class="tile"><span class="tile-label">Average</span><span id="tileMean" class="tile-value" data-no-i18n>?</span></div>
+              <div class="tile target"><span class="tile-label">2/3 of the average</span><span id="tileTarget" class="tile-value" data-no-i18n>?</span></div>
+            </div>
+            <div id="podium" class="podium" data-no-i18n></div>
+          </div>
+        </div>
+
+        <div class="board-actions">
+          <button id="backBtn" class="btn" title="One step back (←)">Back</button>
+          <button id="nextBtn" class="btn primary big" title="Next step (→)">Show the histogram</button>
+          <label id="levelsLabel" class="checkbox" hidden><input id="levelsChk" type="checkbox" /> <span>Levels of reasoning</span></label>
+          <span class="spacer"></span>
+          <button id="newRoundBtn" class="btn">New round</button>
+        </div>
+
+        <div id="history" class="history" data-no-i18n></div>
+
+        <details id="allDetails" class="all-guesses" hidden>
+          <summary>All guesses</summary>
+          <div class="table-scroll"><table id="allTable" data-no-i18n></table></div>
+        </details>
+
+        <details class="options">
+          <summary>Options</summary>
+          <div class="options-row">
+            <label class="inline-field" for="scope">
+              <span>Count guesses from</span>
+              <select id="scope">
+                <option value="round" selected>This round</option>
+                <option value="today">All of today</option>
+              </select>
+            </label>
+            <a id="demoLink" class="text-link" href="./guess.html?demo=40">Rehearse with a simulated class</a>
+            <a id="liveLink" class="text-link" href="./guess.html" hidden>Back to the live game</a>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <script src="./web/i18n.js?v=2"></script>
+    <script src="./web/vendor/qrcode.js"></script>
+    <script src="./web/guess-backend.js?v=1"></script>
+    <script src="./web/guess.js?v=1"></script>
+  </body>
+</html>

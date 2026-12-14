@@ -7,6 +7,9 @@
 */
 
 (function() {
+  // Interface language lookup (see i18n.js); falls back to English
+  const t = (s) => (window.i18n ? window.i18n.t(s) : s);
+
   // DOM elements
   const els = {
     gridSize: document.getElementById('gridSize'),
@@ -1262,7 +1265,7 @@
   // Debounced auto-initialize when key sliders change
   let autoInitTimer = null;
   function autoInit() {
-    if (running) { running = false; if (els.runBtnLabel) els.runBtnLabel.textContent = 'Run'; els.runBtn.classList.remove('running'); }
+    if (running) { running = false; if (els.runBtnLabel) els.runBtnLabel.textContent = t('Run'); els.runBtn.classList.remove('running'); }
     initModelFromControls();
   }
   function debouncedAutoInit() {
@@ -1288,7 +1291,7 @@
   async function runUntilConvergence() {
     if (!model || running) return;
     running = true;
-    if (els.runBtnLabel) els.runBtnLabel.textContent = 'Pause';
+    if (els.runBtnLabel) els.runBtnLabel.textContent = t('Pause');
     els.runBtn.classList.add('running');
     try {
       const maxSteps = Math.max(1, parseInt(els.maxIterations.value, 10) || 5000);
@@ -1303,7 +1306,7 @@
       }
     } finally {
       running = false;
-      if (els.runBtnLabel) els.runBtnLabel.textContent = 'Run';
+      if (els.runBtnLabel) els.runBtnLabel.textContent = t('Run');
       els.runBtn.classList.remove('running');
     }
   }
@@ -1390,7 +1393,7 @@
     e.preventDefault();
     if (running) {
       running = false;
-      if (els.runBtnLabel) els.runBtnLabel.textContent = 'Run';
+      if (els.runBtnLabel) els.runBtnLabel.textContent = t('Run');
       if (els.runBtn) els.runBtn.classList.remove('running');
     }
     initModelFromControls();
@@ -1401,7 +1404,7 @@
   });
   els.runBtn.addEventListener('click', async (e) => {
     e.preventDefault();
-    if (running) { running = false; if (els.runBtnLabel) els.runBtnLabel.textContent = 'Run'; els.runBtn.classList.remove('running'); return; }
+    if (running) { running = false; if (els.runBtnLabel) els.runBtnLabel.textContent = t('Run'); els.runBtn.classList.remove('running'); return; }
     await runUntilConvergence();
   });
   // Removed Fit View button; canvas auto-fits on init and resize
@@ -1604,27 +1607,27 @@
     if (!els.simTitle) return;
     els.simTitle.classList.remove('schelling','life','boids','fireflies','logistic','sierpinski');
     if (currentSim === 'schelling') {
-      els.simTitle.textContent = "Schelling's Model of Segregation";
+      els.simTitle.textContent = t("Schelling's Model of Segregation");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Schelling%27s_model_of_segregation';
       els.simTitle.classList.add('schelling');
     } else if (currentSim === 'life') {
-      els.simTitle.textContent = "Conway's Game of Life";
+      els.simTitle.textContent = t("Conway's Game of Life");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life';
       els.simTitle.classList.add('life');
     } else if (currentSim === 'boids') {
-      els.simTitle.textContent = "Reynolds' Boids";
+      els.simTitle.textContent = t("Reynolds' Boids");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Boids';
       els.simTitle.classList.add('boids');
     } else if (currentSim === 'fireflies') {
-      els.simTitle.textContent = "Fireflies Synchronization";
+      els.simTitle.textContent = t("Fireflies Synchronization");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Firefly_synchronization';
       els.simTitle.classList.add('fireflies');
     } else if (currentSim === 'logistic') {
-      els.simTitle.textContent = "Logistic Growth";
+      els.simTitle.textContent = t("Logistic Growth");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Logistic_function';
       els.simTitle.classList.add('logistic');
     } else if (currentSim === 'sierpinski') {
-      els.simTitle.textContent = "Sierpinski Triangle";
+      els.simTitle.textContent = t("Sierpinski Triangle");
       els.simTitle.href = 'https://en.wikipedia.org/wiki/Sierpinski_triangle';
       els.simTitle.classList.add('sierpinski');
     }
@@ -1742,7 +1745,7 @@
       const cell = coordsToCell(e.clientX, e.clientY);
       if (cell) {
         const idx = model.index(cell.x, cell.y);
-        const v = model.grid[idx]; paintTarget = (currentSim==='schelling') ? (v===0?1:(v===1?2:0)) : (v?0:1); const badge=document.getElementById('paintBadge'); if (badge) { badge.textContent = currentSim==='schelling' ? (paintTarget===1?'A':(paintTarget===2?'B':'Empty')) : (paintTarget===1?'Alive':'Dead'); badge.className = 'paint-badge ' + (currentSim==='schelling' ? (paintTarget===1?'paint-a':(paintTarget===2?'paint-b':'paint-empty')) : (paintTarget===1?'paint-alive':'paint-dead')); badge.hidden=false; } if (!paintedSet.has(idx) && applyEditAtCell(cell.x, cell.y)) {
+        const v = model.grid[idx]; paintTarget = (currentSim==='schelling') ? (v===0?1:(v===1?2:0)) : (v?0:1); const badge=document.getElementById('paintBadge'); if (badge) { badge.textContent = currentSim==='schelling' ? (paintTarget===1?'A':(paintTarget===2?'B':t('Empty'))) : t(paintTarget===1?'Alive':'Dead'); badge.className = 'paint-badge ' + (currentSim==='schelling' ? (paintTarget===1?'paint-a':(paintTarget===2?'paint-b':'paint-empty')) : (paintTarget===1?'paint-alive':'paint-dead')); badge.hidden=false; } if (!paintedSet.has(idx) && applyEditAtCell(cell.x, cell.y)) {
           paintedSet.add(idx); drawGrid(); updateStats({});
         }
       }
@@ -1751,7 +1754,7 @@
       const cell = coordsToCell(e.clientX, e.clientY);
       if (cell) {
         const idx = model.index(cell.x, cell.y);
-        const v = model.grid[idx]; paintTarget = (v?0:1); const badge=document.getElementById('paintBadge'); if (badge) { badge.textContent = (paintTarget===1?'Alive':'Dead'); badge.hidden=false; } if (!paintedSet.has(idx) && applyEditAtCell(cell.x, cell.y)) {
+        const v = model.grid[idx]; paintTarget = (v?0:1); const badge=document.getElementById('paintBadge'); if (badge) { badge.textContent = t(paintTarget===1?'Alive':'Dead'); badge.hidden=false; } if (!paintedSet.has(idx) && applyEditAtCell(cell.x, cell.y)) {
           paintedSet.add(idx); drawGrid(); updateStats({});
         }
       }
@@ -1759,6 +1762,13 @@
   });
   window.addEventListener('mouseup', () => { if (dragging) { dragging=false; paintTarget=null; const b=document.getElementById('paintBadge'); if(b) b.hidden=true; if (paintedSet.size>0) didDrag=true; paintedSet.clear(); } });
 
+
+  // Header height can change with the language; refit the canvas
+  window.addEventListener('i18n:change', () => {
+    sizeCanvasForViewport();
+    fitCanvasToDisplay();
+    drawGrid();
+  });
 
   window.addEventListener('resize', () => {
     adjustMobileControlsVisibility();

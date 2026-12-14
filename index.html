@@ -3,420 +3,163 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Animal Behavior — Schelling's Model</title>
+    <title>Animal Behavior — Simulations</title>
     <link rel="icon" type="image/svg+xml" href="./web/icon.svg" />
-    <link rel="stylesheet" href="./web/styles.css?v=7" />
+    <script>
+      // Old links pointed at index.html?sim=…; the simulations now live in simulations.html
+      (function () {
+        try {
+          var q = new URLSearchParams(window.location.search);
+          if (q.get('sim')) window.location.replace('./simulations.html' + window.location.search);
+        } catch (_) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./web/styles.css?v=10" />
+    <link rel="stylesheet" href="./web/site.css?v=2" />
   </head>
-  <body>
+  <body class="page-home">
     <header class="app-header">
-      <div class="brand">
+      <a class="brand" href="./index.html" title="All demos">
         <img src="./web/icon.svg" alt="Animal Behavior icon" class="app-icon" />
         <div class="titles">
           <h1>Animal Behavior Simulations</h1>
           <p class="subtitle">A HUJI Course on Animal Behavior and Cognition</p>
         </div>
-      </div>
+      </a>
       <div class="spacer"></div>
-      <div class="sim-tabs-header" role="tablist" aria-label="Simulation selector">
-        <button id="tabSchelling" class="tab tab-schelling active" role="tab" aria-selected="true" aria-controls="schellingPanel">Schelling</button>
-        <button id="tabLife" class="tab tab-life" role="tab" aria-selected="false" aria-controls="lifePanel">
-          <span class="label-desktop">Game of Life</span>
-          <span class="label-mobile">GoL</span>
-        </button>
-        <button id="tabBoids" class="tab tab-boids" role="tab" aria-selected="false" aria-controls="boidsPanel">Boids</button>
-        <button id="tabFireflies" class="tab tab-fireflies" role="tab" aria-selected="false" aria-controls="firefliesPanel">Fireflies</button>
-        <button id="tabLogistic" class="tab tab-logistic" role="tab" aria-selected="false" aria-controls="logisticPanel">Logistic</button>
-        <button id="tabSierpinski" class="tab tab-sierpinski" role="tab" aria-selected="false" aria-controls="sierpinskiPanel">Sierpinski</button>
-      </div>
+      <button id="langToggle" class="tab lang-toggle" type="button" data-no-i18n>עברית</button>
       <img src="./web/huji-logo.svg" alt="The Hebrew University of Jerusalem" class="huji-logo" />
     </header>
 
-    <main class="layout">
-      <section class="panel controls">
-          <a id="simTitle" class="sim-title" href="https://en.wikipedia.org/wiki/Schelling%27s_model_of_segregation" target="_blank" rel="noopener">Schelling's Model of Segregation</a>
-          <div class="buttons">
-            <button id="initializeBtn" class="btn" title="Initialize a new random grid">Initialize</button>
-            <div class="btn-right">
-              <button id="stepBtn" class="btn fixed" title="Advance one step">
-                <span class="icon" aria-hidden="true">
-                  <svg viewBox="0 0 16 16"><path d="M10 2v12h2V2h-2zM2 2v12l7-6-7-6z"/></svg>
-                </span>
-                <span class="label">Step</span>
-              </button>
-              <button id="runBtn" class="btn danger fixed" title="Run until convergence with delay">
-                <span class="icon" aria-hidden="true">
-                  <svg class="play" viewBox="0 0 16 16"><path d="M3 2v12l10-6L3 2z"/></svg>
-                  <svg class="pause" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
-                </span>
-                <span class="label">Run</span>
-              </button>
-            </div>
-          </div>
-          <div class="controls-sep"></div>
-
-        <details id="mobileControls" class="mobile-controls">
-          <summary class="mobile-summary">Controls</summary>
-          <h2 class="controls-heading">Controls</h2>
-
-          <div class="control-group" id="gridSizeGroup">
-            <label for="gridSize">Grid size: <span id="gridSizeValue">40</span> × <span id="gridSizeValue2">40</span></label>
-            <input id="gridSize" type="range" min="8" max="120" step="1" value="40" />
-          </div>
-
-          <div class="control-group" id="densityGroup">
-            <label for="density">Occupancy (% filled): <span id="densityValue">90</span>%</label>
-            <input id="density" type="range" min="0" max="100" step="1" value="90" />
-          </div>
-
-          <!-- Boids regular controls placed before Advanced for correct visual order -->
-          <div id="boidsPanel" class="sim-panel" role="tabpanel" aria-labelledby="tabBoids" hidden>
-            <div class="row">
-              <div class="control-group sm">
-                <label for="boidsCount">Boids: <span id="boidsCountValue">150</span></label>
-                <input id="boidsCount" type="range" min="10" max="1000" step="10" value="150" />
-              </div>
-              <div class="control-group sm">
-                <label for="perception">Perception radius: <span id="perceptionValue">50</span></label>
-                <input id="perception" type="range" min="10" max="200" step="5" value="50" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Logistic regular controls placed before Advanced -->
-          <div id="logisticPanel" class="sim-panel" role="tabpanel" aria-labelledby="tabLogistic" hidden>
-            <div class="row">
-              <div class="control-group sm">
-                <label for="logR">Growth rate r: <span id="logRValue">0.50</span></label>
-                <input id="logR" type="range" min="0" max="4" step="0.1" value="0.50" />
-              </div>
-              <div class="control-group sm">
-                <label for="logCount">Initial populations: <span id="logCountValue">10</span></label>
-                <input id="logCount" type="range" min="0" max="50" step="1" value="10" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Sierpinski controls (minimal) -->
-          <div id="sierpinskiPanel" class="sim-panel" role="tabpanel" aria-labelledby="tabSierpinski" hidden>
-            <div class="row">
-              <div class="control-group sm">
-                <label for="spPointsPerStep">Points per step: <span id="spPointsPerStepValue">200</span></label>
-                <input id="spPointsPerStep" type="range" min="1" max="5000" step="1" value="200" />
-              </div>
-              <div class="control-group sm"></div>
-            </div>
-          </div>
-
-          <details class="advanced">
-            <summary>Advanced</summary>
-            <div class="row">
-              <div class="control-group sm">
-                <label for="delay">Step delay (ms): <span id="delayValue">100</span></label>
-                <input id="delay" type="range" min="0" max="1000" step="10" value="100" />
-              </div>
-              <div class="control-group sm">
-              <label for="maxIterations">Max steps</label>
-              <input id="maxIterations" type="number" min="1" max="20000" step="1" value="100" />
-              </div>
-            </div>
-            <div class="row">
-              <label class="checkbox">
-                <input id="wrapEdges" type="checkbox" />
-                <span>Wrap edges (toroidal)</span>
-              </label>
-            </div>
-            <div class="row" id="unsatRow">
-              <label class="checkbox">
-                <input id="showUnsatisfied" type="checkbox" checked />
-                <span>Show unsatisfied markers</span>
-              </label>
-            </div>
-
-            <div id="schellingAdvanced" class="sim-advanced">
-              <div class="control-group">
-                <label for="ratioA">Type A ratio (of agents): <span id="ratioAValue">50</span>%</label>
-                <input id="ratioA" type="range" min="0" max="100" step="1" value="50" />
-              </div>
-              <div class="control-group">
-                <label for="tolerance">Minimum similar neighbors: <span id="toleranceValue">50</span>%</label>
-                <input id="tolerance" type="range" min="0" max="100" step="1" value="50" />
-                <small>Agents are satisfied if at least this percent of neighbors are the same type.</small>
-              </div>
-            </div>
-
-            <div id="lifeAdvanced" class="sim-advanced" hidden>
-              <div class="control-group">
-                <label for="lifePattern">Initial pattern</label>
-                <select id="lifePattern">
-                  <option value="random" selected>Random</option>
-                  <option value="glider">Glider</option>
-                  <option value="blinker">Blinker</option>
-                  <option value="pulsar">Pulsar</option>
-                  <option value="gosper">Gosper Glider Gun</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="boidsAdvanced" class="sim-advanced" hidden>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="separationDist">Separation distance: <span id="separationDistValue">20</span></label>
-                  <input id="separationDist" type="range" min="5" max="100" step="1" value="20" />
-                </div>
-                <div class="control-group sm">
-                  <label for="maxSpeed">Max speed: <span id="maxSpeedValue">2.5</span></label>
-                  <input id="maxSpeed" type="range" min="0.5" max="6" step="0.1" value="2.5" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="maxForce">Max force: <span id="maxForceValue">0.05</span></label>
-                  <input id="maxForce" type="range" min="0.01" max="0.5" step="0.01" value="0.05" />
-                </div>
-                <div class="control-group sm"></div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="weightSep">Separation weight: <span id="weightSepValue">1.5</span></label>
-                  <input id="weightSep" type="range" min="0" max="3" step="0.1" value="1.5" />
-                </div>
-                <div class="control-group sm">
-                  <label for="weightAlign">Alignment weight: <span id="weightAlignValue">1.0</span></label>
-                  <input id="weightAlign" type="range" min="0" max="3" step="0.1" value="1.0" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="weightCoh">Cohesion weight: <span id="weightCohValue">1.0</span></label>
-                  <input id="weightCoh" type="range" min="0" max="3" step="0.1" value="1.0" />
-                </div>
-                <div class="control-group sm"></div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="boidsTrails">Trails</label>
-                  <label class="checkbox"><input id="boidsTrails" type="checkbox" checked /> <span>Enable trails</span></label>
-                </div>
-                <div class="control-group sm">
-                  <label for="trailPersistence">Trail persistence: <span id="trailPersistenceValue">80</span></label>
-                  <input id="trailPersistence" type="range" min="0" max="100" step="1" value="80" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="mouseForce">Mouse force: <span id="mouseForceValue">0.0</span></label>
-                  <input id="mouseForce" type="range" min="-2" max="2" step="0.1" value="0" />
-                  <small>Positive attracts; negative repels. Move mouse over canvas.</small>
-                </div>
-                <div class="control-group sm">
-                  <label for="wAvoid">Obstacle avoidance: <span id="wAvoidValue">1.2</span></label>
-                  <input id="wAvoid" type="range" min="0" max="4" step="0.1" value="1.2" />
-                  <small>Shift+Click: add obstacle; Alt+Click: remove nearest.</small>
-                </div>
-              </div>
-            </div>
-
-            <div id="firefliesAdvanced" class="sim-advanced" hidden>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="ffRadius">Neighborhood radius: <span id="ffRadiusValue">3</span></label>
-                  <input id="ffRadius" type="range" min="1" max="10" step="1" value="3" />
-                </div>
-                <div class="control-group sm">
-                  <label for="ffCoupling">Coupling: <span id="ffCouplingValue">0.20</span></label>
-                  <input id="ffCoupling" type="range" min="0" max="1" step="0.01" value="0.20" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="control-group sm">
-                  <label for="ffPeriod">Base period (steps): <span id="ffPeriodValue">60</span></label>
-                  <input id="ffPeriod" type="range" min="10" max="200" step="1" value="60" />
-                </div>
-                <div class="control-group sm">
-                  <label for="ffJitter">Period jitter: <span id="ffJitterValue">20</span>%</label>
-                  <input id="ffJitter" type="range" min="0" max="50" step="1" value="20" />
-                </div>
-              </div>
-            </div>
-
-            <div id="logisticAdvanced" class="sim-advanced" hidden>
-            <!-- No advanced-only options for Logistic currently -->
-            </div>
-          </details>
-
-          <div id="schellingPanel" class="sim-panel" role="tabpanel" aria-labelledby="tabSchelling">
-            
-            <details class="edit">
-              <summary>Edit</summary>
-              <div class="control-group">
-                <label class="checkbox"><input id="schellingEditEnabled" type="checkbox" /> <span>Enable editing</span></label>
-              </div>
-              <div class="row">
-                <div class="control-group sm" style="align-self: end; margin-left: auto;">
-                  <button id="schellingClearBtn" class="btn" title="Remove all agents from the grid">Clear</button>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <div id="lifePanel" class="sim-panel" role="tabpanel" aria-labelledby="tabLife" hidden>
-            
-            <details class="edit">
-              <summary>Edit</summary>
-              <div class="row">
-                <div class="control-group sm" style="align-self: end; margin-left: auto;">
-                  <button id="lifeClearBtn" class="btn" title="Clear all live cells">Clear</button>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <div id="firefliesPanel" class="sim-panel" role="tabpanel" aria-labelledby="tabFireflies" hidden></div>
-
-          <div class="stats">
-            <div class="stat"><span class="label">Step</span><span id="statStep">0</span></div>
-            <div class="stat"><span class="label">Agents</span><span id="statAgents">0</span></div>
-            <div class="stat"><span class="label">Unsatisfied</span><span id="statUnsatisfied">0</span></div>
-            <div class="stat"><span class="label">Satisfied</span><span id="statSatisfied">0%</span></div>
-            <div class="stat"><span class="label">Moved (last)</span><span id="statMoved">0</span></div>
-          </div>
-
-        </details>
-      </section>
-
-      <section class="panel canvas-panel">
-        <div class="canvas-header">
-          <div class="legend" id="schellingLegend">
-            <div class="legend-item"><span class="chip a"></span>Type A</div>
-            <div class="legend-item"><span class="chip b"></span>Type B</div>
-            <div class="legend-item"><span class="chip empty"></span>Empty</div>
-          </div>
-          <div class="legend" id="lifeLegend" hidden>
-            <div class="legend-item"><span class="chip life-alive"></span>Alive</div>
-            <div class="legend-item"><span class="chip life-dead"></span>Dead</div>
-          </div>
-          <div class="legend" id="boidsLegend" hidden>
-            <div class="legend-item"><span class="chip life-alive"></span>Boid</div>
-          </div>
-          <div class="legend" id="firefliesLegend" hidden>
-            <div class="legend-item"><span class="chip firefly-flash"></span>Flashing</div>
-            <div class="legend-item"><span class="chip firefly-idle"></span>Idle</div>
-          </div>
-          <div class="legend" id="logisticLegend" hidden>
-            <div class="legend-item"><span class="chip logistic-pop"></span>Population (normalized)</div>
-          </div>
-          <div class="legend" id="sierpinskiLegend" hidden>
-            <div class="legend-item"><span class="chip sierpinski-point"></span>Point</div>
-          </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="gridCanvas" width="900" height="900" aria-label="Schelling grid" role="img"></canvas>
-          <div id="paintBadge" class="paint-badge" hidden></div>
+    <main class="home">
+      <section class="home-section">
+        <h2 class="home-heading">Models</h2>
+        <p class="home-sub">Simple rules, unexpected outcomes.</p>
+        <div class="card-grid">
+          <a class="demo-card" href="./simulations.html?sim=schelling" style="--card: #5b8cff">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <g fill="#2d88ff"><rect x="18" y="10" width="12" height="12" rx="2"/><rect x="32" y="10" width="12" height="12" rx="2"/><rect x="18" y="24" width="12" height="12" rx="2"/><rect x="32" y="24" width="12" height="12" rx="2"/><rect x="46" y="24" width="12" height="12" rx="2"/><rect x="18" y="38" width="12" height="12" rx="2"/><rect x="32" y="52" width="12" height="12" rx="2"/></g>
+              <g fill="#ff4757"><rect x="60" y="10" width="12" height="12" rx="2"/><rect x="74" y="10" width="12" height="12" rx="2"/><rect x="88" y="10" width="12" height="12" rx="2"/><rect x="74" y="24" width="12" height="12" rx="2"/><rect x="88" y="24" width="12" height="12" rx="2"/><rect x="60" y="38" width="12" height="12" rx="2"/><rect x="74" y="38" width="12" height="12" rx="2"/><rect x="88" y="52" width="12" height="12" rx="2"/><rect x="60" y="52" width="12" height="12" rx="2"/></g>
+              <g fill="#2a2f3d"><rect x="46" y="10" width="12" height="12" rx="2"/><rect x="60" y="24" width="12" height="12" rx="2"/><rect x="32" y="38" width="12" height="12" rx="2"/><rect x="46" y="38" width="12" height="12" rx="2"/><rect x="88" y="38" width="12" height="12" rx="2"/><rect x="18" y="52" width="12" height="12" rx="2"/><rect x="46" y="52" width="12" height="12" rx="2"/><rect x="74" y="52" width="12" height="12" rx="2"/></g>
+            </svg>
+            <h3>Schelling's Model of Segregation</h3>
+            <p>Mild preferences for similar neighbors produce strong segregation.</p>
+          </a>
         </div>
       </section>
 
-      <aside class="panel rules">
-        <h2 class="rules-title"><a id="rulesWiki" class="rules-title-link" href="https://en.wikipedia.org/wiki/Schelling%27s_model_of_segregation" target="_blank" rel="noopener">Model Rules ↗</a></h2>
-
-        <div id="schellingRules" class="rules-section">
-          <ul>
-            <li><b>Agents:</b> Two types: A (blue) and B (red). Empty cells are gray.</li>
-            <li><b>Neighborhood:</b> Moore neighborhood (8 surrounding cells).</li>
-            <li><b>Tolerance:</b> An agent is satisfied if at least the selected percent of its non-empty neighbors are the same type.</li>
-            <li><b>No neighbors:</b> Agents with zero neighbors are considered satisfied.</li>
-            <li><b>Update rule:</b> In each iteration, all unsatisfied agents relocate in parallel to randomly chosen empty cells.</li>
-            <li><b>Convergence:</b> Reached when no agents are unsatisfied or no empty cells remain.</li>
-          </ul>
-          <h3 class="rules-options-title">Simulation Options</h3>
-          <ul class="rules-options">
-            <li><b>Wrap edges:</b> When enabled, the grid is a torus; when disabled, borders are bounds. Manual moves and distance calculations respect this.</li>
-            <li><b>Step/Run:</b> Advance one iteration or run until convergence using the model’s update rule.</li>
-            <li><b>Manual move:</b> Clicking an unsatisfied agent moves it to the nearest empty cell that would satisfy it (if any); otherwise to a random empty cell.</li>
-            <li><b>Markers:</b> Toggle <i>Show unsatisfied markers</i> to highlight agents that want to move.</li>
-          </ul>
+      <section class="home-section">
+        <h2 class="home-heading">Collective behavior and complex systems</h2>
+        <p class="home-sub">Emergence, synchronization and chaos.</p>
+        <div class="card-grid">
+          <a class="demo-card" href="./simulations.html?sim=life" style="--card: #10b981">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <g fill="#1a1f2c"><rect x="32" y="8" width="16" height="16" rx="3"/><rect x="70" y="8" width="16" height="16" rx="3"/><rect x="32" y="27" width="16" height="16" rx="3"/><rect x="51" y="27" width="16" height="16" rx="3"/></g>
+              <g fill="#7ee7c4"><rect x="51" y="8" width="16" height="16" rx="3"/><rect x="70" y="27" width="16" height="16" rx="3"/><rect x="32" y="46" width="16" height="16" rx="3"/><rect x="51" y="46" width="16" height="16" rx="3"/><rect x="70" y="46" width="16" height="16" rx="3"/></g>
+            </svg>
+            <h3>Conway's Game of Life</h3>
+            <p>Three rules of birth and death give gliders, oscillators and guns.</p>
+          </a>
+          <a class="demo-card" href="./simulations.html?sim=boids" style="--card: #ec4899">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <g fill="#f472b6"><path d="M30 40l16-6-12 12z"/><path d="M48 24l16-6-12 12z"/><path d="M56 46l16-6-12 12z"/><path d="M74 28l16-6-12 12z"/><path d="M82 50l16-6-12 12z"/><path d="M22 20l16-6-12 12z"/></g>
+            </svg>
+            <h3>Reynolds' Boids</h3>
+            <p>Separation, alignment and cohesion are enough to make a flock.</p>
+          </a>
+          <a class="demo-card" href="./simulations.html?sim=fireflies" style="--card: #f59e0b">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <g fill="#fde047"><circle cx="28" cy="22" r="6"/><circle cx="60" cy="16" r="6"/><circle cx="92" cy="24" r="6"/><circle cx="76" cy="52" r="6"/></g>
+              <g fill="#fde047" opacity="0.18"><circle cx="28" cy="22" r="12"/><circle cx="60" cy="16" r="12"/><circle cx="92" cy="24" r="12"/><circle cx="76" cy="52" r="12"/></g>
+              <g fill="#3a3f2a"><circle cx="44" cy="44" r="6"/><circle cx="20" cy="54" r="6"/><circle cx="102" cy="52" r="6"/></g>
+            </svg>
+            <h3>Fireflies Synchronization</h3>
+            <p>Each firefly nudges its neighbors until the whole swarm flashes together.</p>
+          </a>
+          <a class="demo-card" href="./simulations.html?sim=logistic" style="--card: #60a5fa">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <path d="M12 60h96" stroke="#2a3042" stroke-width="1" fill="none"/>
+              <path d="M12 58c22 0 28-4 40-22s20-24 56-24" stroke="#60a5fa" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M12 48c20 0 30-8 40-18s24-18 56-18" stroke="#60a5fa" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.4"/>
+            </svg>
+            <h3>Logistic Growth</h3>
+            <p>Population growth with a ceiling, and the road to chaos.</p>
+          </a>
+          <a class="demo-card" href="./simulations.html?sim=sierpinski" style="--card: #ea580c">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <g fill="#f59e0b"><path d="M60 6l13 22H47z"/><path d="M46 30l13 22H33z"/><path d="M74 30l13 22H61z"/><path d="M32 54l7 12H25z"/><path d="M47 54l7 12H40z"/><path d="M73 54l7 12H66z"/><path d="M88 54l7 12H81z"/></g>
+            </svg>
+            <h3>Sierpinski Triangle</h3>
+            <p>A random "chaos game" that draws a perfect fractal.</p>
+          </a>
         </div>
+      </section>
 
-        <div id="lifeRules" class="rules-section" hidden>
-          <ul>
-            <li><b>Cells:</b> Each cell is either <i>alive</i> or <i>dead</i>.</li>
-            <li><b>Neighborhood:</b> Moore neighborhood (8 surrounding cells).</li>
-            <li><b>Birth:</b> A dead cell with exactly 3 live neighbors becomes alive.</li>
-            <li><b>Survival:</b> A live cell with 2 or 3 live neighbors stays alive; otherwise it dies.</li>
-            <li><b>Sync update:</b> All cells update simultaneously each step.</li>
-          </ul>
-          <h3 class="rules-options-title">Simulation Options</h3>
-          <ul class="rules-options">
-            <li><b>Wrap edges:</b> When enabled, the grid is a torus; when disabled, borders are bounds.</li>
-            <li><b>Step/Run:</b> Advance a single generation or continuously with a delay.</li>
-            <li><b>Initialize:</b> Use <i>Occupancy</i> for random seeds or pick a preset pattern (Glider, Blinker, Pulsar, Gosper Gun).</li>
-            <li><b>Edit:</b> Click the grid to toggle cells alive/dead.</li>
-          </ul>
+      <section class="home-section">
+        <h2 class="home-heading">Learning and memory</h2>
+        <p class="home-sub">Learning by numbers: build each model one term at a time.</p>
+        <div class="card-grid">
+          <a class="demo-card" href="./learning.html?model=hab" style="--card: #00a888">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <path d="M12 60h96" stroke="#2a3042" stroke-width="1" fill="none"/>
+              <g fill="#00a888"><path d="M16 60V16a3 3 0 013-3h4a3 3 0 013 3v44z"/><path d="M32 60V27a3 3 0 013-3h4a3 3 0 013 3v33z"/><path d="M48 60V36a3 3 0 013-3h4a3 3 0 013 3v24z"/><path d="M64 60V43a3 3 0 013-3h4a3 3 0 013 3v17z"/><path d="M80 60V48a3 3 0 013-3h4a3 3 0 013 3v12z"/><path d="M96 60v-8a3 3 0 013-3h4a3 3 0 013 3v8z"/></g>
+            </svg>
+            <h3>Habituation</h3>
+            <p>The sea slug that stops responding: a reflex, a memory, and forgetting.</p>
+          </a>
+          <a class="demo-card" href="./learning.html?model=rw" style="--card: #eb6263">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <path d="M12 60h96" stroke="#2a3042" stroke-width="1" fill="none"/>
+              <path d="M12 59c10-26 26-40 48-43 8-1 8 0 8 0 6 24 20 38 40 42" stroke="#eb6263" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3>Classical conditioning</h3>
+            <p>Pavlov's dog and the Rescorla–Wagner rule: learning from surprise.</p>
+          </a>
         </div>
+      </section>
 
-        <div id="boidsRules" class="rules-section" hidden>
-          <ul>
-            <li><b>Agents:</b> Boids move in continuous space with position and velocity.</li>
-            <li><b>Perception:</b> Each boid senses neighbors within a radius.</li>
-            <li><b>Separation:</b> Steer to avoid crowding neighbors closer than a separation distance.</li>
-            <li><b>Alignment:</b> Steer towards the average direction of nearby boids.</li>
-            <li><b>Cohesion:</b> Steer towards the average position (center) of nearby boids.</li>
-            <li><b>Limits:</b> Acceleration is limited by <i>max force</i>, speed by <i>max speed</i>.</li>
-          </ul>
-          <h3 class="rules-options-title">Simulation Options</h3>
-          <ul class="rules-options">
-            <li><b>Wrap edges:</b> When enabled, boids wrap around; otherwise they bounce at borders.</li>
-            <li><b>Sliders:</b> Control boid count, perception radius, separation distance, and weights.</li>
-            <li><b>Interactions:</b> Click canvas to add a boid; Shift+Click to add an obstacle; Alt+Click to remove the nearest obstacle.</li>
-          </ul>
+      <section class="home-section">
+        <h2 class="home-heading">Decision making</h2>
+        <p class="home-sub">Games to play together in class.</p>
+        <div class="card-grid">
+          <a class="demo-card" href="./guess.html" style="--card: #338ced">
+            <svg class="thumb" viewBox="0 0 120 72" aria-hidden="true">
+              <path d="M12 60h96" stroke="#2a3042" stroke-width="1" fill="none"/>
+              <g fill="#338ced"><path d="M16 60v-8a2 2 0 012-2h6a2 2 0 012 2v8z"/><path d="M28 60V34a2 2 0 012-2h6a2 2 0 012 2v26z"/><path d="M40 60V20a2 2 0 012-2h6a2 2 0 012 2v40z"/><path d="M52 60V30a2 2 0 012-2h6a2 2 0 012 2v30z"/><path d="M64 60V42a2 2 0 012-2h6a2 2 0 012 2v18z"/><path d="M76 60V50a2 2 0 012-2h6a2 2 0 012 2v10z"/><path d="M88 60v-5a2 2 0 012-2h6a2 2 0 012 2v5z"/></g>
+              <path d="M45 8v54" stroke="#e7ebf2" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+            </svg>
+            <h3>Guess 2/3 of the Average</h3>
+            <p>Everyone guesses from their phone; closest to two thirds of the class average wins.</p>
+          </a>
         </div>
-
-        <div id="firefliesRules" class="rules-section" hidden>
-          <ul>
-            <li><b>Agents:</b> Fireflies occupy cells; each has its own flash period.</li>
-            <li><b>Phase:</b> Each firefly advances its phase each step; upon completing a cycle, it flashes and resets.</li>
-            <li><b>Coupling:</b> Neighbor phases pull each firefly forward/backward; stronger coupling yields faster synchronization.</li>
-            <li><b>Neighborhood:</b> Moore neighborhood with adjustable radius; respects <i>Wrap edges</i>.</li>
-          </ul>
-          <h3 class="rules-options-title">Simulation Options</h3>
-          <ul class="rules-options">
-            <li><b>Base period:</b> Average steps per flash; jitter randomizes individuals.</li>
-            <li><b>Coupling:</b> Strength of adjustment towards neighbors' phase (0–1).</li>
-            <li><b>Radius:</b> Number of cells around each firefly that influence it.</li>
-          </ul>
-        </div>
-
-        <div id="logisticRules" class="rules-section" hidden>
-          <ul>
-            <li><b>Equation:</b> dN/dt = r N (1 - N) with N normalized 0–1.</li>
-            <li><b>Multiple initial conditions:</b> Tracks many random initial N(0) in (0,1).</li>
-            <li><b>Parameters:</b> r is intrinsic growth rate.</li>
-          </ul>
-          <h3 class="rules-options-title">Simulation Options</h3>
-          <ul class="rules-options">
-            <li><b>r:</b> Growth rate (0–4).</li>
-            <li><b>Initial populations:</b> Number of random initial N(0).</li>
-          </ul>
-          <div class="bifurcation-figure">
-            <img id="bifurcationImage" src="./web/logistic-bifurcation.png" alt="Bifurcation diagram of the logistic map showing long-term values versus growth rate r" />
-            <div class="caption">Bifurcation diagram of the logistic map: long-term normalized population versus growth rate r.</div>
-          </div>
-        </div>
-
-        <div id="sierpinskiRules" class="rules-section" hidden>
-          <ul>
-            <li><b>Chaos game:</b> Start at a random point; at each step select a random vertex and move halfway towards it, plotting the new point.</li>
-            <li><b>Fractal:</b> Repeated steps generate the Sierpinski triangle pattern.</li>
-            <li><b>Controls:</b> Points per step controls how many points are added per iteration.</li>
-          </ul>
-        </div>
-      </aside>
+      </section>
     </main>
 
     <footer class="app-footer"></footer>
-  
-    <div id="lightbox" class="lightbox" hidden>
-      <img id="lightboxImg" alt="Expanded diagram" />
-    </div>
-    <script src="./web/simulations.js?v=21"></script>
+    <script src="./web/i18n.js?v=2"></script>
+    <script>
+      window.i18n.add({
+        'Models': 'מודלים',
+        'Simple rules, unexpected outcomes.': 'כללים פשוטים, תוצאות מפתיעות.',
+        'Mild preferences for similar neighbors produce strong segregation.': 'העדפה מתונה לשכנים דומים מובילה להפרדה חדה.',
+        'Collective behavior and complex systems': 'התנהגות קבוצתית ומערכות מורכבות',
+        'Emergence, synchronization and chaos.': 'הגחה, סנכרון וכאוס.',
+        'Three rules of birth and death give gliders, oscillators and guns.': 'שלושה כללים של לידה ומוות יוצרים רחפנים, מתנדים ותותחים.',
+        'Separation, alignment and cohesion are enough to make a flock.': 'הפרדה, יישור ולכידות מספיקים כדי ליצור להקה.',
+        'Each firefly nudges its neighbors until the whole swarm flashes together.': 'כל גחלילית מושכת מעט את שכנותיה, עד שכל הנחיל מהבהב יחד.',
+        'Population growth with a ceiling, and the road to chaos.': 'גידול אוכלוסייה עם תקרה, והדרך אל הכאוס.',
+        'A random "chaos game" that draws a perfect fractal.': '"משחק כאוס" אקראי שמצייר פרקטל מושלם.',
+        'Learning and memory': 'למידה וזיכרון',
+        'Learning by numbers: build each model one term at a time.': 'למידה במספרים: בונים כל מודל איבר אחר איבר.',
+        'Habituation': 'הביטואציה',
+        'The sea slug that stops responding: a reflex, a memory, and forgetting.': 'חשופית הים שמפסיקה להגיב: רפלקס, זיכרון ושכחה.',
+        'Classical conditioning': 'התניה קלאסית',
+        "Pavlov's dog and the Rescorla–Wagner rule: learning from surprise.": 'הכלב של פבלוב וכלל רסקורלה–וגנר: למידה מהפתעה.',
+        'Decision making': 'קבלת החלטות',
+        'Games to play together in class.': 'משחקים לשחק יחד בכיתה.',
+        'Guess 2/3 of the Average': 'נחשו 2/3 מהממוצע',
+        'Everyone guesses from their phone; closest to two thirds of the class average wins.': 'כולם מנחשים מהטלפון; מי שהכי קרוב לשני שלישים מממוצע הכיתה מנצח.',
+      });
+    </script>
   </body>
-  </html>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animal Behavior — Learning by numbers</title>
+    <link rel="icon" type="image/svg+xml" href="./web/icon.svg" />
+    <link rel="stylesheet" href="./web/styles.css?v=10" />
+    <link rel="stylesheet" href="./web/site.css?v=2" />
+  </head>
+  <body class="page-learning">
+    <header class="app-header">
+      <a class="brand" href="./index.html" title="All demos">
+        <img src="./web/icon.svg" alt="Animal Behavior icon" class="app-icon" />
+        <div class="titles">
+          <h1>Learning by numbers</h1>
+          <p class="subtitle">A HUJI Course on Animal Behavior and Cognition</p>
+        </div>
+      </a>
+      <a class="home-link" href="./index.html">All demos</a>
+      <div class="spacer"></div>
+      <div class="sim-tabs-header" role="tablist" aria-label="Model selector">
+        <button id="tabHab" class="tab tab-hab active" role="tab" aria-selected="true">Habituation</button>
+        <button id="tabRw" class="tab tab-rw" role="tab" aria-selected="false">Classical conditioning</button>
+      </div>
+      <button id="langToggle" class="tab lang-toggle" type="button" data-no-i18n>עברית</button>
+      <img src="./web/huji-logo.svg" alt="The Hebrew University of Jerusalem" class="huji-logo" />
+    </header>
+
+    <main class="learn">
+      <!-- The model is built in four steps; each adds one term to the equations -->
+      <div id="levelBar" class="level-bar" role="tablist" aria-label="Model step"></div>
+
+      <div class="learn-grid">
+        <section class="panel chart-panel">
+          <div class="chart-head">
+            <div id="legend" class="legend chart-legend"></div>
+            <label class="inline-field" for="preset">
+              <span>Protocol</span>
+              <select id="preset"></select>
+            </label>
+          </div>
+          <div id="chartWrap" class="chart-wrap">
+            <canvas id="chart" role="img" aria-label="Stimulus and response over time"></canvas>
+            <div id="tip" class="chart-tip" data-no-i18n hidden></div>
+          </div>
+          <div class="transport">
+            <button id="resetBtn" class="btn" title="Back to the start (R)">Reset</button>
+            <button id="backBtn" class="btn" title="One step back (←)">Back</button>
+            <button id="stepBtn" class="btn primary fixed" title="Advance one step (→)">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M10 2v12h2V2h-2zM2 2v12l7-6-7-6z"/></svg></span>
+              <span class="label">Step</span>
+            </button>
+            <button id="runBtn" class="btn danger fixed" title="Play the protocol (Space)">
+              <span class="icon" aria-hidden="true">
+                <svg class="play" viewBox="0 0 16 16"><path d="M3 2v12l10-6L3 2z"/></svg>
+                <svg class="pause" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
+              </span>
+              <span class="label">Run</span>
+            </button>
+            <button id="endBtn" class="btn" title="Jump to the end (E)">Show all</button>
+            <span class="transport-sep"></span>
+            <div id="quick" class="quick" aria-label="Do it by hand"></div>
+            <span id="clock" class="clock" data-no-i18n dir="ltr"></span>
+          </div>
+          <div class="params-strip">
+            <div id="params" class="params"></div>
+            <div class="strip-buttons">
+              <button id="pinBtn" class="btn" title="Keep the current curves in the background for comparison">Pin curves</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="learn-side">
+          <section class="panel side-card model-card">
+            <h2 id="levelTitle" class="side-title"></h2>
+            <div id="equations" class="equations" data-no-i18n dir="ltr"></div>
+            <p id="levelCaption" class="caption"></p>
+          </section>
+
+          <section class="panel side-card work-card">
+            <h2 class="side-title">This step</h2>
+            <div id="work" class="work" data-no-i18n></div>
+          </section>
+
+          <section class="panel side-card settings-card">
+            <h2 class="side-title">Settings</h2>
+            <div class="settings-row">
+              <div class="control-group">
+                <label for="speed">Step delay (ms): <span id="speedValue">350</span></label>
+                <input id="speed" type="range" min="50" max="1000" step="50" value="350" />
+              </div>
+              <div class="control-group narrow">
+                <label for="steps">Time steps</label>
+                <select id="steps">
+                  <option value="20">20</option>
+                  <option value="40" selected>40</option>
+                  <option value="60">60</option>
+                  <option value="80">80</option>
+                </select>
+              </div>
+              <button id="defaultsBtn" class="btn" title="Restore the default parameters">Defaults</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <details id="tableDetails" class="panel step-table">
+        <summary>Step table</summary>
+        <div class="table-scroll"><table id="stepTable" data-no-i18n dir="ltr"></table></div>
+      </details>
+    </main>
+
+    <script src="./web/i18n.js?v=2"></script>
+    <script src="./web/learning.js?v=1"></script>
+  </body>
+</html>
